@@ -277,9 +277,6 @@ class PhoneTaskSessions(
                 if (companionDomain?.closed == true || companionDomain == null && caller.sessionId in removedHostSessions)
                     return Admission(null, epoch, PhoneTasks.RUN_ENDED_MESSAGE, startedAt = startedAt, caller = attribution, parentDeadlineMs = parentDeadlineMs)
                 if (key in endedRuns) return Admission(null, epoch, PhoneTasks.RUN_ENDED_MESSAGE, startedAt = startedAt, caller = attribution, parentDeadlineMs = parentDeadlineMs)
-                if (entries[key]?.stopped == true) return Admission(null, epoch, PhoneTasks.STOPPED_MESSAGE, startedAt = startedAt, caller = attribution, parentDeadlineMs = parentDeadlineMs)
-                if (caller.sessionId in stoppedSessions && !recoverAmbientStop(key, ambientReady && readinessEpoch == epoch))
-                    return Admission(null, epoch, PhoneTasks.STOPPED_MESSAGE, startedAt = startedAt, caller = attribution, parentDeadlineMs = parentDeadlineMs)
                 if (!reserve(key)) return Admission(null, epoch, CAPACITY_MESSAGE, startedAt = startedAt, caller = attribution, parentDeadlineMs = parentDeadlineMs)
             }
             val task = entries.getOrPut(key) {
@@ -645,7 +642,7 @@ class PhoneTaskSessions(
     }
 
     private fun live(a: Admission) = a.epoch == epoch && a.task?.let { entries[Key(it.sessionId, it.runId)] === it && a.takeoverGeneration == it.takeoverGeneration } == true
-    private fun blocked(task: Task) = task.sessionClosed || task.journalFailed || task.cancelling || task.retired != null || task.cleanupFailed || task.endRequested || task.sessionId != null && (task.stopped || task.sessionId in stoppedSessions)
+    private fun blocked(task: Task) = task.sessionClosed || task.journalFailed || task.cancelling || task.retired != null || task.cleanupFailed || task.endRequested
     private fun stopped(admission: Admission? = null) = refusalOutput(PhoneTasks.STOPPED_MESSAGE + "。", admission)
 
     private fun appBlockers(task: Task, known: Set<PhoneAppIdentity>, unknown: Boolean): List<Task> =
@@ -1161,12 +1158,6 @@ class PhoneTaskSessions(
                 if (state.stopSource == PhoneTasks.StopSource.USER) it.userStopped = true
             }
             // An accepted run end already fences this run; cleanup must not stop its successor.
-            if (task.sessionId != null && !task.endRequested) {
-                if (state.stopSource == PhoneTasks.StopSource.USER) recoverableStoppedSessions -= task.sessionId
-                else if (task.sessionId !in stoppedSessions) recoverableStoppedSessions += task.sessionId
-                task.stopped = true
-                stoppedSessions += task.sessionId
-            }
         }
         lock.notifyAll()
     }

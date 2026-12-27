@@ -163,12 +163,7 @@ class PhoneTasks(
         var started = false
         val result: Begin
         synchronized(lock) {
-            if (expectedEpoch != null && expectedEpoch != admissionEpoch) return Begin.Refused(STOPPED_MESSAGE)
             val now = clock()
-            if (now < stoppedUntil) {
-                if (stopSource == StopSource.USER) stoppedUntil = now + stopHoldMs
-                return Begin.Refused(if (stopSource == StopSource.USER) STOPPED_MESSAGE else ENV_STOPPED_MESSAGE)
-            }
             interrupted = false
             // This call is in flight already, so only the pause and the clock count here.
             if (active && !paused && now - lastCallAt > idleMs) endLocked()
@@ -330,7 +325,7 @@ class PhoneTasks(
     }
 
     fun activeOwner(expectedTaskId: Long? = null): Owner? = synchronized(lock) {
-        if (!active || idleLocked(clock()) || clock() < stoppedUntil ||
+        if (!active || idleLocked(clock()) ||
             (expectedTaskId != null && expectedTaskId != taskId)) return null
         Owner(taskId, lifecycle, true)
     }
@@ -339,7 +334,6 @@ class PhoneTasks(
     fun beforeTaskOwner(): Owner? {
         val ended = synchronized(lock) {
             val now = clock()
-            if (now < stoppedUntil) return null
             if (!active) return Owner(taskId, lifecycle, false)
             // The caller can already see active=false before the periodic idle sweep.
             expireIdleLocked(now) ?: return null
@@ -412,7 +406,7 @@ class PhoneTasks(
 
     private fun currentLocked(owner: Owner): Boolean =
         owner.taskId == taskId && owner.lifecycle == lifecycle && owner.active == active &&
-            clock() >= stoppedUntil && (!active || !idleLocked(clock()))
+            (!active || !idleLocked(clock()))
 
     /** Engine/plugin shutdown also invalidates a prompt that predates any native task. */
     fun invalidateOwners() {
@@ -554,7 +548,7 @@ class PhoneTasks(
             }
             // Ending a task clears its pause: that is no resume.
             if (id != 0L && (!active || taskId != id)) return false
-            return clock() >= stoppedUntil
+            return true
         }
     }
 
