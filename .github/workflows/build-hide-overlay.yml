@@ -50,6 +50,7 @@ jobs:
             "$sdkmanager" --install "ndk;28.2.13676358" >/dev/null
           fi
           ls "$ndk/source.properties"
+          echo "ANDROID_NDK_HOME=$ndk" >> "$GITHUB_ENV"
 
       - name: Prepare Flutter app
         working-directory: app
