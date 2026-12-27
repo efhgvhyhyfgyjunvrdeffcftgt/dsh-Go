@@ -209,9 +209,10 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
     private var idleOpacity = OverlayPrefs.from(overlayPrefs).idleOpacity
     private var edgeGlow = OverlayPrefs.from(overlayPrefs).edgeGlow
     private var systemIsland = OverlayPrefs.from(overlayPrefs).systemIsland
+    private var hideControlOverlay = OverlayPrefs.from(overlayPrefs).hideControlOverlay
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == OverlayPrefs.K_OPACITY || key == OverlayPrefs.K_AUTO_FOLD || key == OverlayPrefs.K_EDGE_GLOW ||
-            key == OverlayPrefs.K_SYSTEM_ISLAND) {
+            key == OverlayPrefs.K_SYSTEM_ISLAND || key == OverlayPrefs.K_HIDE_CONTROL_OVERLAY) {
             main.post { onPrefsChanged() }
         }
     }
@@ -455,7 +456,7 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
             confirmCard?.root?.visibility = v
             handoffCard?.root?.visibility = v
             screen?.setHidden(captureHidden)
-            beam.setHidden(captureHidden || passThrough)
+            beam.setHidden(captureHidden || passThrough || hideControlOverlay)
         }
         return hide && (pill != null || confirmCard != null || handoffCard != null || screen != null || beam.attached)
     }
@@ -636,7 +637,7 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
 
     /** The background-screen window instead of the capsule and the ball (§13). Kept through 已停止 once shown. */
     private fun screenMode(): Boolean {
-        if (destroying || pill == null || handoffCard != null) return false
+        if (destroying || pill == null || handoffCard != null || hideControlOverlay) return false
         if (stoppedNote) return screen != null
         return onBackground() && PhoneControl.peek()?.preview?.enabled == true
     }
@@ -691,7 +692,7 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
             imeTop = imeWindowTop()
             val p = buildPill()
             // The beam's window first, so the control's windows come over it.
-            beam.attach(s(R.string.overlay_window_title), isDark(), ThemeAccent.notificationColor(service), captureHidden || passThrough)
+            beam.attach(s(R.string.overlay_window_title), isDark(), ThemeAccent.notificationColor(service), captureHidden || passThrough || hideControlOverlay)
             if (!add(p.root, p.params)) { beam.detach(animated = false); return }
             pill = p
             ballShown = false
@@ -809,7 +810,7 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
      */
     private fun syncBeam() {
         beam.set(on = edgeGlow && pill != null && !stoppedNote && handoffCard == null && !onBackground(), paused = paused, asking = waiting())
-        beam.setHidden(captureHidden || passThrough)
+        beam.setHidden(captureHidden || passThrough || hideControlOverlay)
     }
 
     /** 「已解除限制」 in bold over what is lifted (「系统设置、密码和验证码」), a size smaller. */
@@ -1659,6 +1660,9 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
     private fun onPrefsChanged() {
         val p = OverlayPrefs.from(overlayPrefs)
         idleOpacity = p.idleOpacity
+        val wasHidden = hideControlOverlay
+        hideControlOverlay = p.hideControlOverlay
+        if (wasHidden != hideControlOverlay && pill != null) syncWindows()
         if (p.systemIsland != systemIsland) {
             systemIsland = p.systemIsland
             if (pill != null) syncWindows()
@@ -1798,7 +1802,8 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
         renderPill(animated = false)
         p.prepareUnfold(side)
         p.root.alpha = 0f
-        p.root.visibility = if (screen != null) View.GONE else if (captureHidden) View.INVISIBLE else View.VISIBLE
+        p.root.visibility = if (hideControlOverlay || screen != null) View.GONE
+        else if (captureHidden) View.INVISIBLE else View.VISIBLE
         // The ball goes back to the capsule's end first, its mark fading.
         b.fadeMark(0f, animated = true, durationMs = UNFOLD_GLIDE_MS)
         unfolding = true
@@ -1826,7 +1831,7 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
         syncPreview()
         syncBeam()
         val p = pill ?: return
-        val away = handoffCard != null || screen != null || islandMode()
+        val away = handoffCard != null || screen != null || islandMode() || hideControlOverlay
         val shown = if (captureHidden) View.INVISIBLE else View.VISIBLE
         p.root.visibility = if (away || ballShown) View.GONE else shown
         ball?.root?.visibility = if (away || !ballShown) View.GONE else shown
@@ -1834,12 +1839,12 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
     }
 
     /**
-     * While the phone's own island stands in for the capsule and the ball (GONE windows keep
-     * nothing awake), a 1 px window that takes no touches keeps the screen on: the screen going
-     * off stops the task (PhoneA11yService).
+     * While the phone's own island stands in for the capsule and the ball, or the person hid the
+     * control (GONE windows keep nothing awake), a 1 px window that takes no touches keeps the
+     * screen on: the screen going off stops the task (PhoneA11yService).
      */
     private fun syncAwake() {
-        val want = !destroying && pill != null && islandMode()
+        val want = !destroying && pill != null && (islandMode() || hideControlOverlay)
         if (want == (awake != null)) return
         if (!want) {
             awake?.let { remove(it) }
@@ -1863,8 +1868,9 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
 
     private fun showWindow(root: View) {
         root.alpha = 1f
-        // While the background screen or the phone's own island shows, the capsule and the ball stay away.
-        val away = (screen != null || islandMode()) && (root === pill?.root || root === ball?.root)
+        // While the background screen, the phone's own island or 「隐藏悬浮条」 says so, the capsule and the ball stay away.
+        val away = (screen != null || islandMode() || hideControlOverlay) &&
+            (root === pill?.root || root === ball?.root)
         root.visibility = if (away) View.GONE else if (captureHidden) View.INVISIBLE else View.VISIBLE
     }
 
@@ -1959,7 +1965,7 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
         }
         // The beam never takes a touch; while a stroke is injected it is not drawn at all.
         if (beam.attached) {
-            beam.setHidden(captureHidden || on)
+            beam.setHidden(captureHidden || on || hideControlOverlay)
             any = true
         }
         return any

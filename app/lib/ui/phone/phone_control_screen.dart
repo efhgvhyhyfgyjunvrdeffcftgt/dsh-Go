@@ -838,7 +838,10 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen> {
 
   Future<void> _setSystemIsland(bool on) => ref.read(phoneOverlayPrefsProvider.notifier).setSystemIsland(on);
 
-  /// 悬浮条: 闲置时不透明度, 闲置时自动收起, 屏幕边缘光效, 用系统灵动岛显示, 完成后返回 dsh-go.
+  Future<void> _setHideControlOverlay(bool on) =>
+      ref.read(phoneOverlayPrefsProvider.notifier).setHideControlOverlay(on);
+
+  /// 悬浮条: 闲置时不透明度, 闲置时自动收起, 屏幕边缘光效, 用系统灵动岛显示, 隐藏悬浮条, 完成后返回 dsh-go.
   Widget _floatingBar() {
     final overlay = ref.watch(phoneOverlayPrefsProvider);
     final returnAfterDone = ref.watch(phoneReturnPrefProvider);
@@ -890,6 +893,19 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen> {
             trailing: Switch.adaptive(
               value: islandOn,
               onChanged: feelToggle(island.vendor ? (v) => unawaited(_setSystemIsland(v)) : null),
+            ),
+          ),
+        ),
+        MergeSemantics(
+          child: ListPageRow(
+            icon: AppIcons.hideSecret,
+            title: context.l10n.phoneHideOverlay,
+            subtitle: context.l10n.phoneHideOverlayHint,
+            subtitleMaxLines: 3,
+            onTap: () => unawaited(_setHideControlOverlay(!overlay.hideControlOverlay)),
+            trailing: Switch.adaptive(
+              value: overlay.hideControlOverlay,
+              onChanged: feelToggle((v) => unawaited(_setHideControlOverlay(v))),
             ),
           ),
         ),

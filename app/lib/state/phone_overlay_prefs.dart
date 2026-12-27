@@ -2,8 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'phone_state.dart';
 
-/// 设置 → 手机操控 → 悬浮条: 闲置时不透明度, 闲置时自动收起, 屏幕边缘光效 and 用系统灵动岛显示,
-/// kept on the native side (the overlay reads them there, live). The page shows
+/// 设置 → 手机操控 → 悬浮条: 闲置时不透明度, 闲置时自动收起, 屏幕边缘光效, 用系统灵动岛显示
+/// and 隐藏悬浮条, kept on the native side (the overlay reads them there, live). The page shows
 /// a change at once and sends it on; without the native side the change stays
 /// for this run.
 class PhoneOverlayPrefsController extends Notifier<PhoneOverlayPrefs> {
@@ -51,6 +51,13 @@ class PhoneOverlayPrefsController extends Notifier<PhoneOverlayPrefs> {
     if (!ref.mounted || state.systemIsland == on) return;
     state = state.copyWith(systemIsland: on);
     await _channel.setOverlayPrefs(systemIsland: on);
+  }
+
+  Future<void> setHideControlOverlay(bool on) async {
+    await _loaded;
+    if (!ref.mounted || state.hideControlOverlay == on) return;
+    state = state.copyWith(hideControlOverlay: on);
+    await _channel.setOverlayPrefs(hideControlOverlay: on);
   }
 }
 

@@ -755,8 +755,10 @@ class PhoneStatus {
 /// 设置 → 手机操控 → 悬浮条 (`overlayPrefs` / `setOverlayPrefs`): how opaque the
 /// ball is when idle, whether the island gets out of the way by itself (off
 /// unless the person turns it on), whether the screen's edge glows while DSH
-/// works and whether the phone's own island shows the task instead of the
-/// floating bar (both on unless turned off), as OverlayPrefs.kt. A showing
+/// works, whether the phone's own island shows the task instead of the
+/// floating bar (both on unless turned off) and whether the control windows
+/// are hidden while the task keeps running (off unless turned on), as
+/// OverlayPrefs.kt. A showing
 /// overlay follows changes at once.
 class PhoneOverlayPrefs {
   const PhoneOverlayPrefs({
@@ -764,6 +766,7 @@ class PhoneOverlayPrefs {
     this.autoCollapse = defaultAutoCollapse,
     this.edgeGlow = defaultEdgeGlow,
     this.systemIsland = defaultSystemIsland,
+    this.hideControlOverlay = defaultHideControlOverlay,
   });
 
   factory PhoneOverlayPrefs.fromMap(Map<Object?, Object?> m) => PhoneOverlayPrefs(
@@ -771,6 +774,7 @@ class PhoneOverlayPrefs {
     autoCollapse: _maybeFlag(m['autoCollapse']) ?? defaultAutoCollapse,
     edgeGlow: _maybeFlag(m['edgeGlow']) ?? defaultEdgeGlow,
     systemIsland: _maybeFlag(m['systemIsland']) ?? defaultSystemIsland,
+    hideControlOverlay: _maybeFlag(m['hideControlOverlay']) ?? defaultHideControlOverlay,
   );
 
   /// Off: the island stays as the person left it and folds into the ball only by hand.
@@ -781,6 +785,9 @@ class PhoneOverlayPrefs {
 
   /// On: where the phone has its own island (HyperOS, ColorOS, MagicOS), the task shows there.
   static const defaultSystemIsland = true;
+
+  /// Off: the capsule, ball, edge glow and background-screen preview show as before.
+  static const defaultHideControlOverlay = false;
 
   /// 70 %: the line reads over light and dark pages alike (see OverlayPrefs.kt).
   static const defaultOpacity = 0.7;
@@ -803,14 +810,24 @@ class PhoneOverlayPrefs {
   /// 用系统灵动岛显示.
   final bool systemIsland;
 
+  /// 隐藏悬浮条: the task runs on, without the control windows on screen.
+  final bool hideControlOverlay;
+
   int get percent => (idleOpacity * 100).round();
 
-  PhoneOverlayPrefs copyWith({double? idleOpacity, bool? autoCollapse, bool? edgeGlow, bool? systemIsland}) =>
+  PhoneOverlayPrefs copyWith({
+    double? idleOpacity,
+    bool? autoCollapse,
+    bool? edgeGlow,
+    bool? systemIsland,
+    bool? hideControlOverlay,
+  }) =>
       PhoneOverlayPrefs(
         idleOpacity: idleOpacity == null ? this.idleOpacity : clampOpacity(idleOpacity),
         autoCollapse: autoCollapse ?? this.autoCollapse,
         edgeGlow: edgeGlow ?? this.edgeGlow,
         systemIsland: systemIsland ?? this.systemIsland,
+        hideControlOverlay: hideControlOverlay ?? this.hideControlOverlay,
       );
 
   @override
@@ -819,10 +836,11 @@ class PhoneOverlayPrefs {
       other.idleOpacity == idleOpacity &&
       other.autoCollapse == autoCollapse &&
       other.edgeGlow == edgeGlow &&
-      other.systemIsland == systemIsland;
+      other.systemIsland == systemIsland &&
+      other.hideControlOverlay == hideControlOverlay;
 
   @override
-  int get hashCode => Object.hash(idleOpacity, autoCollapse, edgeGlow, systemIsland);
+  int get hashCode => Object.hash(idleOpacity, autoCollapse, edgeGlow, systemIsland, hideControlOverlay);
 }
 
 // ── Results ──────────────────────────────────────────────────────────────────
@@ -1727,11 +1745,13 @@ class PhoneChannel {
     bool? autoCollapse,
     bool? edgeGlow,
     bool? systemIsland,
+    bool? hideControlOverlay,
   }) => _overlay('setOverlayPrefs', {
     'idleOpacity': ?idleOpacity,
     'autoCollapse': ?autoCollapse,
     'edgeGlow': ?edgeGlow,
     'systemIsland': ?systemIsland,
+    'hideControlOverlay': ?hideControlOverlay,
   });
 
   /// Whether this phone has its own island the task can show in (HyperOS 超级岛,
