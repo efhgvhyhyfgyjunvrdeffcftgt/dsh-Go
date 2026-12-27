@@ -39,6 +39,15 @@ jobs:
         with:
           gradle-version: ${{ env.GRADLE_VERSION }}
 
+      - name: Install Android NDK 28.2.13676358
+        run: |
+          ndk="$ANDROID_HOME/ndk/28.2.13676358"
+          if [ ! -d "$ndk" ]; then
+            yes | sdkmanager --licenses >/dev/null || true
+            sdkmanager --install "ndk;28.2.13676358" >/dev/null
+          fi
+          ls "$ndk/source.properties"
+
       - name: Prepare Flutter app
         working-directory: app
         run: |
