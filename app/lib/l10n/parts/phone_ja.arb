@@ -451,6 +451,8 @@
   "phoneSystemIslandHint": "Android 16 ライブアップデートや HyperOS フォーカス通知対応端末（Xiaomi、OPPO/OnePlus/realme、Honor、Pixel、Samsung など）で、フローティングバーの代わりにシステムのアイランドやステータスバーカプセルを使用します",
   "phoneSystemIslandOff": "通知設定で先に「ライブアクティビティ」をオンにしてください。オフの間はフローティングバーが表示されます",
   "phoneSystemIslandUnsupported": "この端末には利用できるシステムアイランドがないため、フローティングバーを使用します",
+  "phoneHideOverlay": "フローティングバーを隠す",
+  "phoneHideOverlayHint": "カプセル、ボール、画面端の光を隠します。確認や引き継ぎなどの重要な表示は残り、タスクは続きます",
   "phoneDeveloperOptions": "開発者向けオプション",
   "phoneDirectEngine": "ローカルエンジンを直接起動",
   "phoneDirectHint": "実験的機能（デフォルトはオフ）。次回起動時から反映されます。\n\n一部の端末（Android 16 など）では直接起動がブロックされ、自動で互換起動へフォールバックします。データへの影響はありません。",

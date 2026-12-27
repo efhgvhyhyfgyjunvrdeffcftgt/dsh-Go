@@ -6413,6 +6413,8 @@
   "phoneSystemIslandHint": "Uses the system island or status-bar chip instead of the floating bar on Android 16 Live Updates and HyperOS Focus devices (Xiaomi, OPPO/OnePlus/realme, Honor, Pixel, Samsung, etc.)",
   "phoneSystemIslandOff": "Enable “Live activity” in notification settings first; falls back to the floating bar until then",
   "phoneSystemIslandUnsupported": "This phone has no system island to use; the floating bar shows",
+  "phoneHideOverlay": "Hide floating bar",
+  "phoneHideOverlayHint": "Hide the capsule, ball and edge glow; confirmations, handoffs and other important prompts still show, and the task keeps running",
   "phoneDeveloperOptions": "Developer options",
   "phoneDirectEngine": "Direct local engine launch",
   "phoneDirectHint": "Experimental and off by default; applies on next start.\n\nSome phones (e.g. Android 16) block direct launch and fall back to compatible launch automatically. Your data stays safe.",

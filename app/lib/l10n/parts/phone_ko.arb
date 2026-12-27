@@ -451,6 +451,8 @@
   "phoneSystemIslandHint": "Android 16 실시간 업데이트 또는 HyperOS 포커스 알림을 지원하는 기기(샤오미, OPPO/OnePlus/realme, Honor, Pixel, 삼성 등)에서 플로팅 바 대신 시스템 아일랜드나 상태 표시줄 캡슐을 사용해요",
   "phoneSystemIslandOff": "먼저 알림 설정에서 '실시간 알림'을 켜 주세요. 꺼져 있으면 계속 플로팅 바가 표시돼요.",
   "phoneSystemIslandUnsupported": "이 휴대폰에서는 사용할 수 있는 시스템 아일랜드가 없어 플로팅 바를 사용해요",
+  "phoneHideOverlay": "플로팅 바 숨기기",
+  "phoneHideOverlayHint": "캡슐, 공, 화면 가장자리 빛을 숨깁니다. 확인·인계 같은 중요한 안내는 계속 표시되고 작업은 계속 실행됩니다",
   "phoneDeveloperOptions": "개발자 옵션",
   "phoneDirectEngine": "로컬 엔진 직접 실행",
   "phoneDirectHint": "실험 기능이며 기본값은 꺼짐이에요. 다음 시작부터 적용돼요.\n\n일부 기기(예: Android 16)에서는 직접 실행이 차단될 수 있으며, 이 경우 자동으로 호환 실행으로 전환되고 데이터는 안전해요.",

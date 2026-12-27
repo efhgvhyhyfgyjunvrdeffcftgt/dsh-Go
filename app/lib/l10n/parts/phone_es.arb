@@ -451,6 +451,8 @@
   "phoneSystemIslandHint": "En dispositivos compatibles con Actualizaciones en vivo de Android 16 o notificaciones Focus de HyperOS (Xiaomi, OPPO/OnePlus/realme, Honor, Pixel, Samsung, etc.), usa la isla del sistema o cápsula de estado en lugar de la barra flotante",
   "phoneSystemIslandOff": "Activa primero \"Actividad en vivo\" en la configuración de notificaciones; mientras tanto se mostrará la barra flotante",
   "phoneSystemIslandUnsupported": "Este teléfono no tiene una isla del sistema compatible; se usará la barra flotante",
+  "phoneHideOverlay": "Ocultar la barra flotante",
+  "phoneHideOverlayHint": "Oculta la cápsula, la bola y el brillo del borde; las confirmaciones, cesiones y otros avisos importantes siguen apareciendo y la tarea continúa",
   "phoneDeveloperOptions": "Opciones de desarrollador",
   "phoneDirectEngine": "Inicio directo del motor local",
   "phoneDirectHint": "Función experimental, desactivada por defecto; se aplica en el próximo inicio.\n\nAlgunos dispositivos (como Android 16) bloquean el inicio directo y vuelven automáticamente al inicio compatible sin afectar tus datos.",

@@ -22712,6 +22712,12 @@ class L10nRu extends L10n {
   String get phoneSystemIslandUnsupported => 'На этом телефоне нет системного островка — используется плавающая панель';
 
   @override
+  String get phoneHideOverlay => 'Скрыть плавающую панель';
+
+  @override
+  String get phoneHideOverlayHint => 'Скрыть капсулу, шарик и свечение по краям экрана. Подтверждения, передачи и другие важные запросы по-прежнему показываются, задача продолжает выполняться';
+
+  @override
   String get phoneDeveloperOptions => 'Для разработчиков';
 
   @override

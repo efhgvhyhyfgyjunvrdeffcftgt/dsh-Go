@@ -21018,6 +21018,12 @@ class L10nKo extends L10n {
   String get phoneSystemIslandUnsupported => '이 휴대폰에서는 사용할 수 있는 시스템 아일랜드가 없어 플로팅 바를 사용해요';
 
   @override
+  String get phoneHideOverlay => '플로팅 바 숨기기';
+
+  @override
+  String get phoneHideOverlayHint => '캡슐, 공, 화면 가장자리 빛을 숨깁니다. 확인·인계 같은 중요한 안내는 계속 표시되고 작업은 계속 실행됩니다';
+
+  @override
   String get phoneDeveloperOptions => '개발자 옵션';
 
   @override

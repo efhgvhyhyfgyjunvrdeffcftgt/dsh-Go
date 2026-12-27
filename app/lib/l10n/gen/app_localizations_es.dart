@@ -22143,6 +22143,12 @@ class L10nEs extends L10n {
       'Este teléfono no tiene una isla del sistema compatible; se usará la barra flotante';
 
   @override
+  String get phoneHideOverlay => 'Ocultar la barra flotante';
+
+  @override
+  String get phoneHideOverlayHint => 'Oculta la cápsula, la bola y el brillo del borde; las confirmaciones, cesiones y otros avisos importantes siguen apareciendo y la tarea continúa';
+
+  @override
   String get phoneDeveloperOptions => 'Opciones de desarrollador';
 
   @override

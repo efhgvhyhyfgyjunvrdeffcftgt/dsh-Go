@@ -38603,6 +38603,18 @@ abstract class L10n {
   /// **'这台手机没有可用的系统灵动岛，用悬浮条'**
   String get phoneSystemIslandUnsupported;
 
+  /// No description provided for @phoneHideOverlay.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏悬浮条'**
+  String get phoneHideOverlay;
+
+  /// No description provided for @phoneHideOverlayHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏胶囊、小球和边缘光；确认、交还等重要提示仍会显示，任务继续运行'**
+  String get phoneHideOverlayHint;
+
   /// No description provided for @phoneDeveloperOptions.
   ///
   /// In zh, this message translates to:

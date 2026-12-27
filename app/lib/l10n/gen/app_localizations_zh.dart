@@ -20924,6 +20924,12 @@ class L10nZh extends L10n {
   String get phoneSystemIslandUnsupported => '这台手机没有可用的系统灵动岛，用悬浮条';
 
   @override
+  String get phoneHideOverlay => '隐藏悬浮条';
+
+  @override
+  String get phoneHideOverlayHint => '隐藏胶囊、小球和边缘光；确认、交还等重要提示仍会显示，任务继续运行';
+
+  @override
   String get phoneDeveloperOptions => '开发者选项';
 
   @override

@@ -21883,6 +21883,12 @@ class L10nEn extends L10n {
   String get phoneSystemIslandUnsupported => 'This phone has no system island to use; the floating bar shows';
 
   @override
+  String get phoneHideOverlay => 'Hide floating bar';
+
+  @override
+  String get phoneHideOverlayHint => 'Hide the capsule, ball and edge glow; confirmations, handoffs and other important prompts still show, and the task keeps running';
+
+  @override
   String get phoneDeveloperOptions => 'Developer options';
 
   @override

@@ -20982,6 +20982,12 @@ class L10nJa extends L10n {
   String get phoneSystemIslandUnsupported => 'この端末には利用できるシステムアイランドがないため、フローティングバーを使用します';
 
   @override
+  String get phoneHideOverlay => 'フローティングバーを隠す';
+
+  @override
+  String get phoneHideOverlayHint => 'カプセル、ボール、画面端の光を隠します。確認や引き継ぎなどの重要な表示は残り、タスクは続きます';
+
+  @override
   String get phoneDeveloperOptions => '開発者向けオプション';
 
   @override
